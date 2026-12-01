@@ -1,0 +1,49 @@
+
+services:
+  db:
+    image: postgres:17
+    container_name: python-upload-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: upload_db
+      POSTGRES_USER: upload_user
+      POSTGRES_PASSWORD: change-this-db-password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U upload_user -d upload_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: python-form-upload:1.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: replace-this-with-a-long-random-secret
+      DATABASE_URL: postgresql+psycopg://upload_user:change-this-db-password@db:5432/upload_db
+      UPLOAD_FOLDER: /app/uploads
+      MAX_CONTENT_LENGTH: 20971520
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: ChangeMe123!
+    volumes:
+      - uploaded_files:/app/uploads
+
+  nginx:
+    image: nginx:1.28-alpine
+    container_name: python-upload-nginx
+    restart: unless-stopped
+    ports:
+      - "8086:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+volumes:
+  postgres_data:
+  uploaded_files:

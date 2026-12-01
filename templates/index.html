@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+{% block title %}File Upload · Python File Portal{% endblock %}
+
+{% block content %}
+
+<!-- Docker Container Information -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Docker Container Information</h2>
+            <span class="badge bg-success">Running</span>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded">
+                    <small class="text-secondary">Container ID</small>
+                    <h6 class="mt-2 mb-0 text-primary">
+                        {{ container_id }}
+                    </h6>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded">
+                    <small class="text-secondary">Container Hostname</small>
+                    <h6 class="mt-2 mb-0 text-primary">
+                        {{ container_hostname }}
+                    </h6>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="text-secondary small mt-3 mb-0">
+            This request is being handled by the container shown above.
+        </p>
+
+        <a href="{{ url_for('container_info') }}"
+           target="_blank"
+           class="btn btn-sm btn-outline-primary mt-3">
+            View Container JSON
+        </a>
+
+    </div>
+</div>
+
+
+<!-- Existing File Upload Application -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4 p-md-5">
+
+        <h1 class="h3 mb-2">File upload</h1>
+
+        <p class="text-secondary mb-4">
+            Upload a file, then download it whenever you need it.
+        </p>
+
+        <form method="post"
+              action="{{ url_for('upload') }}"
+              enctype="multipart/form-data"
+              class="mb-4">
+
+            <label for="file" class="form-label fw-semibold">
+                Choose a file (maximum 20 MB)
+            </label>
+
+            <input class="form-control mb-3"
+                   type="file"
+                   id="file"
+                   name="file"
+                   required>
+
+            <div class="form-text mb-3">
+                Allowed: PDF, images, text, CSV, Office documents and ZIP.
+            </div>
+
+            <button class="btn btn-primary">
+                Upload file
+            </button>
+
+        </form>
+
+        <hr>
+
+        <h2 class="h5 mb-3">Your uploaded files</h2>
+
+        {% if uploads %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>File name</th>
+                        <th>Size</th>
+                        <th>Uploaded</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in uploads %}
+
+                    <tr>
+                        <td class="filename">
+                            {{ item.original_name }}
+                        </td>
+
+                        <td>
+                            {{ "%.1f"|format(item.size / 1024) }} KB
+                        </td>
+
+                        <td>
+                            {{ item.uploaded_at.strftime("%Y-%m-%d %H:%M UTC") }}
+                        </td>
+
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary"
+                               href="{{ url_for('download', file_id=item.id) }}">
+                                Download
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <p class="text-secondary mb-0">
+            No files uploaded yet.
+        </p>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}
